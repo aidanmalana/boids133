@@ -1,0 +1,20 @@
+[project]
+name = "boids"
+version = "0.1.0"
+description = "a flocking simulation by Aidan Malana, based on the paper by Craig Reynolds"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pygame-ce>=2.5.8",
+]
+
+[project.scripts]
+boids = "boids.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
