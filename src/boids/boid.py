@@ -82,8 +82,8 @@ class Boid:
 
     def _wallAvoidance(self, strength: float):
         if self.position.x < MARGIN or self.position.x > SCREEN_SIZE[0] - MARGIN or self.position.y < MARGIN or self.position.y > SCREEN_SIZE[1] - MARGIN:
-            self.accelTurn = (self.position - (SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2)).normalize()
-            self.accelTurn *= -strength
+            self.accelTurn = ((SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2) - self.position).normalize()
+            self.accelTurn *= strength
         else:
             self.accelTurn.update(0)
 
@@ -95,8 +95,15 @@ class Boid:
             self._flockCentering(0.2)
             if followMouse:
                 self._followMouse(0.4)
+        elif ((SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2) - self.position).length() > SCREEN_SIZE[0] / 2:
+            self._wallAvoidance(0.6)
+            self._collisionAvoidance(0.8)
+            self._velocityMatching(0.7)
+            self._flockCentering(0.4)
+            if followMouse:
+                self._followMouse(0.4)
         else:
-            self._wallAvoidance(0.7)
+            self._wallAvoidance(0.8)
             self._collisionAvoidance(0.8)
             self._velocityMatching(0.7)
             self._flockCentering(0.4)
@@ -127,7 +134,8 @@ class Boid:
                 case 3:
                     tmpAccel = self.accel3
                 case 4:
-                    tmpAccel = self.accelMouse
+                    if followMouse:
+                        tmpAccel = self.accelMouse
                 case 5:
                     tmpAccel = self.accelTurn
                 case _:
