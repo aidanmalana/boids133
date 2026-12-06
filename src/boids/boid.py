@@ -8,7 +8,8 @@ from boids.constants import *
 class Boid:
     """A bird, a fish, a sheep, a boid."""
 
-    rulePriority = (4, 3, 5, 1, 2)
+    # rulePriority = (4, 3, 5, 1, 2)
+    rulePriority = (1, 3, 2, 5, 4)
     # 1: Repulsion
     # 2: Alignment
     # 3: Centering
@@ -53,6 +54,8 @@ class Boid:
             if not boid is self:
                 self.accel2 += boid.velocity.normalize()
         self.accel2 /= len(self.neighbors) - 1 or 1  # avoid divide by 0
+        if self.accel2.length() > 0:
+            self.accel2 = self.accel2.normalize() - self.velocity.normalize()
         if self.accel2.length() > 1:
             self.accel2 = self.accel2.normalize()
         self.accel2 *= strength
@@ -88,37 +91,20 @@ class Boid:
             self.accelTurn.update(0)
 
     def update(self, screen_size: tuple[int, int], dt: float, followMouse: bool):
-        if self.nearestNeighbor < 24:
-            self._wallAvoidance(screen_size, 0.5)
-            self._collisionAvoidance(0.8)
-            self._velocityMatching(0.8)
-            self._flockCentering(0.2)
-            if followMouse:
-                self._followMouse(0.4)
-        elif ((screen_size[0] / 2, screen_size[1] / 2) - self.position).length() > screen_size[0] / 2:
-            self._wallAvoidance(screen_size, 0.6)
-            self._collisionAvoidance(0.8)
-            self._velocityMatching(0.7)
-            self._flockCentering(0.4)
+        if ((screen_size[0] / 2, screen_size[1] / 2) - self.position).length() > screen_size[0] / 2:
+            self._wallAvoidance(screen_size, 0.1)
+            self._collisionAvoidance(0.4)
+            self._velocityMatching(0.4)
+            self._flockCentering(0.6)
             if followMouse:
                 self._followMouse(0.4)
         else:
             self._wallAvoidance(screen_size, 0.8)
-            self._collisionAvoidance(0.8)
-            self._velocityMatching(0.7)
-            self._flockCentering(0.4)
+            self._collisionAvoidance(0.3)
+            self._velocityMatching(0.3)
+            self._flockCentering(0.0)
             if followMouse:
                 self._followMouse(0.4)
-
-        # Simple weighted average:
-        # self.netAcceleration = self.accel1
-        # self.netAcceleration += self.accel2
-        # self.netAcceleration += self.accel3
-        # if followMouse:
-        #     self.netAcceleration += self.accel4
-        #     self.netAcceleration /= 4
-        # else:
-        #     self.netAcceleration /= 3
 
         # Prioritized acceleration allocation
         self.netAcceleration.update(0)
@@ -148,34 +134,8 @@ class Boid:
             self.activeRule += 1
 
         self.velocity += self.netAcceleration * dt
-        if self.velocity.length() > MAX_SPEED:
-            self.velocity = self.velocity.normalize() * MAX_SPEED
-
-        # Turn from edge
-        # This doesn't account for corners. Implement center based acceleration
-        # import math
-
-        # if self.position.x < MARGIN or self.position.x > screen_size[0] - MARGIN:
-        #     y_dir = math.copysign(1, self.velocity.y)
-        #     side = 1 if self.position.x >= (screen_size[0] / 2) else -1
-        #     self.velocity.rotate_ip(15 * y_dir * side)
-
-        # if self.position.y < MARGIN or self.position.y > screen_size[1] - MARGIN:
-        #     x_dir = -math.copysign(1, self.velocity.x)
-        #     side = 1 if self.position.y >= (screen_size[1] / 2) else -1
-        #     self.velocity.rotate_ip(15 * x_dir * side)
-        self.position += self.velocity * dt
-
-        # loop across screen
-        # self.position += self.velocity * dt
-        # if self.position.x > screen_size[0]:
-        #     self.position.update(0, self.position.y)
-        # if self.position.x < 0:
-        #     self.position.update(screen_size[0], self.position.y)
-        # if self.position.y > screen_size[1]:
-        #     self.position.update(self.position.x, 0)
-        # if self.position.y < 0:
-        #     self.position.update(self.position.x, screen_size[1])
+        self.velocity.clamp_magnitude_ip(MAX_SPEED / 8, MAX_SPEED)
+        self.position += self.velocity.clamp_magnitude(MAX_SPEED / 4, MAX_SPEED) * dt
 
     def updateNeighbors(self, flock: list[Boid], radius: int):
         self.neighbors.clear()
