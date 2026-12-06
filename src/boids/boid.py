@@ -80,30 +80,30 @@ class Boid:
             / (pygame.mouse.get_pos() - self.position).length()
         ).normalize() * strength
 
-    def _wallAvoidance(self, strength: float):
-        if self.position.x < MARGIN or self.position.x > SCREEN_SIZE[0] - MARGIN or self.position.y < MARGIN or self.position.y > SCREEN_SIZE[1] - MARGIN:
-            self.accelTurn = ((SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2) - self.position).normalize()
+    def _wallAvoidance(self, screen_size: tuple[int, int], strength: float):
+        if self.position.x < MARGIN or self.position.x > screen_size[0] - MARGIN or self.position.y < MARGIN or self.position.y > screen_size[1] - MARGIN:
+            self.accelTurn = ((screen_size[0] / 2, screen_size[1] / 2) - self.position).normalize()
             self.accelTurn *= strength
         else:
             self.accelTurn.update(0)
 
-    def update(self, dt: float, followMouse: bool):
+    def update(self, screen_size: tuple[int, int], dt: float, followMouse: bool):
         if self.nearestNeighbor < 24:
-            self._wallAvoidance(0.5)
+            self._wallAvoidance(screen_size, 0.5)
             self._collisionAvoidance(0.8)
             self._velocityMatching(0.8)
             self._flockCentering(0.2)
             if followMouse:
                 self._followMouse(0.4)
-        elif ((SCREEN_SIZE[0] / 2, SCREEN_SIZE[1] / 2) - self.position).length() > SCREEN_SIZE[0] / 2:
-            self._wallAvoidance(0.6)
+        elif ((screen_size[0] / 2, screen_size[1] / 2) - self.position).length() > screen_size[0] / 2:
+            self._wallAvoidance(screen_size, 0.6)
             self._collisionAvoidance(0.8)
             self._velocityMatching(0.7)
             self._flockCentering(0.4)
             if followMouse:
                 self._followMouse(0.4)
         else:
-            self._wallAvoidance(0.8)
+            self._wallAvoidance(screen_size, 0.8)
             self._collisionAvoidance(0.8)
             self._velocityMatching(0.7)
             self._flockCentering(0.4)
@@ -155,27 +155,27 @@ class Boid:
         # This doesn't account for corners. Implement center based acceleration
         # import math
 
-        # if self.position.x < MARGIN or self.position.x > SCREEN_SIZE[0] - MARGIN:
+        # if self.position.x < MARGIN or self.position.x > screen_size[0] - MARGIN:
         #     y_dir = math.copysign(1, self.velocity.y)
-        #     side = 1 if self.position.x >= (SCREEN_SIZE[0] / 2) else -1
+        #     side = 1 if self.position.x >= (screen_size[0] / 2) else -1
         #     self.velocity.rotate_ip(15 * y_dir * side)
 
-        # if self.position.y < MARGIN or self.position.y > SCREEN_SIZE[1] - MARGIN:
+        # if self.position.y < MARGIN or self.position.y > screen_size[1] - MARGIN:
         #     x_dir = -math.copysign(1, self.velocity.x)
-        #     side = 1 if self.position.y >= (SCREEN_SIZE[1] / 2) else -1
+        #     side = 1 if self.position.y >= (screen_size[1] / 2) else -1
         #     self.velocity.rotate_ip(15 * x_dir * side)
         self.position += self.velocity * dt
 
         # loop across screen
         # self.position += self.velocity * dt
-        # if self.position.x > SCREEN_SIZE[0]:
+        # if self.position.x > screen_size[0]:
         #     self.position.update(0, self.position.y)
         # if self.position.x < 0:
-        #     self.position.update(SCREEN_SIZE[0], self.position.y)
-        # if self.position.y > SCREEN_SIZE[1]:
+        #     self.position.update(screen_size[0], self.position.y)
+        # if self.position.y > screen_size[1]:
         #     self.position.update(self.position.x, 0)
         # if self.position.y < 0:
-        #     self.position.update(self.position.x, SCREEN_SIZE[1])
+        #     self.position.update(self.position.x, screen_size[1])
 
     def updateNeighbors(self, flock: list[Boid], radius: int):
         self.neighbors.clear()

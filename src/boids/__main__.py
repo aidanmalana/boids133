@@ -34,7 +34,7 @@ def main():
                     random.randrange(0, SCREEN_SIZE[0]),
                     random.randrange(0, SCREEN_SIZE[1]),
                 ),
-                Vector2(random.randrange(-1, 1) or 1, random.randrange(-1, 1) or 1).normalize() * 80,
+                Vector2(random.randrange(-1, 1) or 1, random.randrange(-1, 1) or 1).normalize() * MAX_SPEED,
             )
         )
 
@@ -52,7 +52,7 @@ def main():
 
         for boid in flock:
             boid.updateNeighbors(flock, NEIGHBOR_DISTANCE)
-            boid.update(dt, followMouse)
+            boid.update(screen.get_size(), dt, followMouse)
             boid.draw(screen, debug)
 
         if debug:
