@@ -93,14 +93,14 @@ class Boid:
     def update(self, screen_size: tuple[int, int], dt: float, followMouse: bool):
         if ((screen_size[0] / 2, screen_size[1] / 2) - self.position).length() > screen_size[0] / 2:
             self._wallAvoidance(screen_size, 0.1)
-            self._collisionAvoidance(0.4)
+            self._collisionAvoidance(0.5)
             self._velocityMatching(0.4)
-            self._flockCentering(0.6)
+            self._flockCentering(0.5)
             if followMouse:
                 self._followMouse(0.4)
         else:
             self._wallAvoidance(screen_size, 0.8)
-            self._collisionAvoidance(0.3)
+            self._collisionAvoidance(0.4)
             self._velocityMatching(0.3)
             self._flockCentering(0.0)
             if followMouse:

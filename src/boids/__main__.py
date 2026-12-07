@@ -9,11 +9,11 @@ from boids.constants import *
 
 def main():
     # Required error check:
-    # password = input("What is the password? ").lower().strip()
-    # while password != "password":
-    #     print(f"\n{password} was not the password.") 
-    #     password = input("Please try again: ").lower().strip()
-    # print("\nThank you for playing! Press D for debug mode, or Spacebar to make the boids follow the mouse!")
+    password = input("What is the password? ").lower().strip()
+    while password != "password":
+        print(f"\n{password} was not the password.") 
+        password = input("Please try again: ").lower().strip()
+    print("\nThank you for playing! Press D for debug mode, or Spacebar to make the boids follow the mouse!")
 
     # pygame setup
     _ = pygame.init()
