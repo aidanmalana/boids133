@@ -1,4 +1,3 @@
-from re import M
 import pygame
 from pygame.math import Vector2
 
@@ -36,8 +35,10 @@ class Boid:
         for boid in self.neighbors:
             if not boid is self:
                 if self.position.distance_to(boid.position) < 8:
-                    self.accel1 += 2 * (self.position - boid.position).normalize() / (
-                        NEIGHBOR_DISTANCE - (self.position - boid.position).length()
+                    self.accel1 += (
+                        2
+                        * (self.position - boid.position).normalize()
+                        / (NEIGHBOR_DISTANCE - (self.position - boid.position).length())
                     )
                 else:
                     self.accel1 += (self.position - boid.position).normalize() / (
@@ -84,14 +85,23 @@ class Boid:
         ).normalize() * strength
 
     def _wallAvoidance(self, screen_size: tuple[int, int], strength: float):
-        if self.position.x < MARGIN or self.position.x > screen_size[0] - MARGIN or self.position.y < MARGIN or self.position.y > screen_size[1] - MARGIN:
-            self.accelTurn = ((screen_size[0] / 2, screen_size[1] / 2) - self.position).normalize()
+        if (
+            self.position.x < MARGIN
+            or self.position.x > screen_size[0] - MARGIN
+            or self.position.y < MARGIN
+            or self.position.y > screen_size[1] - MARGIN
+        ):
+            self.accelTurn = (
+                (screen_size[0] / 2, screen_size[1] / 2) - self.position
+            ).normalize()
             self.accelTurn *= strength
         else:
             self.accelTurn.update(0)
 
     def update(self, screen_size: tuple[int, int], dt: float, followMouse: bool):
-        if ((screen_size[0] / 2, screen_size[1] / 2) - self.position).length() > screen_size[0] / 2:
+        if (
+            (screen_size[0] / 2, screen_size[1] / 2) - self.position
+        ).length() > screen_size[0] / 2:
             self._wallAvoidance(screen_size, 0.1)
             self._collisionAvoidance(0.5)
             self._velocityMatching(0.4)
@@ -130,7 +140,7 @@ class Boid:
                 self.accMag += tmpAccel.length() * MAX_ACCEL
                 self.netAcceleration += tmpAccel * MAX_ACCEL
             else:
-                self.netAcceleration += (MAX_ACCEL- self.accMag) * tmpAccel.normalize()
+                self.netAcceleration += (MAX_ACCEL - self.accMag) * tmpAccel.normalize()
             self.activeRule += 1
 
         self.velocity += self.netAcceleration * dt
@@ -141,7 +151,9 @@ class Boid:
         self.neighbors.clear()
         for boid in flock:
             if boid.position.distance_to(self.position) < radius:
-                self.nearestNeighbor = min(self.nearestNeighbor, boid.position.distance_to(self.position))
+                self.nearestNeighbor = min(
+                    self.nearestNeighbor, boid.position.distance_to(self.position)
+                )
                 self.neighbors.append(boid)
 
     def draw(self, screen: pygame.Surface, debug):
